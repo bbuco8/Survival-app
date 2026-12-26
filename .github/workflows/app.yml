@@ -1,0 +1,36 @@
+name: App
+on:
+  push:
+    paths-ignore: ["scripts/**", "README.md", ".github/workflows/maps.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Signing key
+        env:
+          KEY: ${{ secrets.KEYSTORE_B64 }}
+          PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEY" ]; then
+            echo "$KEY" | base64 -d > "$RUNNER_TEMP/own.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/own.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
+          fi
+      - run: ./gradlew --no-daemon assembleRelease
+      - name: Check that the app cannot go online
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
+          "$aapt2" dump permissions "$apk" | tee permissions.txt
+          grep -q ACCESS_FINE_LOCATION permissions.txt
+          ! grep -q 'android.permission.INTERNET' permissions.txt
+          cp "$apk" survival.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: survival-apk, path: survival.apk }

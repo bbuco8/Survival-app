@@ -1,0 +1,28 @@
+name: Maps
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  croslo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq osmium-tool gdal-bin libsqlite3-dev zlib1g-dev
+          git clone -q --depth 1 https://github.com/felt/tippecanoe /tmp/tippecanoe
+          make -s -C /tmp/tippecanoe -j4 && sudo make -s -C /tmp/tippecanoe install
+          mkdir -p /tmp/pm && gh release download -R protomaps/go-pmtiles -p '*Linux_x86_64.tar.gz' -O - | tar xz -C /tmp/pm
+          sudo mv /tmp/pm/pmtiles /usr/local/bin/
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: scripts/build_maps.sh croslo
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view maps -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create maps -R "$GITHUB_REPOSITORY" --title "Map packs" \
+            --notes "Croatia and Slovenia for the Survival app. Map data © OpenStreetMap contributors, ODbL. Contours from Copernicus DEM GLO-30."
+          gh release upload maps packs/* -R "$GITHUB_REPOSITORY" --clobber
