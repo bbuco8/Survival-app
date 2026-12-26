@@ -78,6 +78,8 @@ fun MapScreen(a: MainActivity, setup: () -> Unit) {
             .rotateGesturesEnabled(false).tiltGesturesEnabled(false)
             .maxZoomPreference(18.0)
             // The default beige cover stays until several full frames are drawn, which may never happen on a still map.
+            // A separate surface stayed invisible under Compose until the first resize. A texture is drawn with the rest.
+            .textureMode(true)
             .foregroundLoadColor(android.graphics.Color.TRANSPARENT)
             .camera(CameraPosition.Builder().target(centre).zoom(prefs.getFloat("zoom", 7f).toDouble()).build())
             .let { MapView(a, it) }.apply {
