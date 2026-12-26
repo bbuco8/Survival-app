@@ -3,7 +3,7 @@
 Offline survival app for Android 12 and later, made for the Pixel 9: black and white map, SOS light, compass, notes, checklists and guides. No internet permission and no background work except the SOS light.
 
 ## Get the app
-Actions > App > newest run > `survival-apk`. Unzip it and open `survival.apk` on the phone.
+Releases > Survival app > `survival.apk`. Open it on the phone.
 
 Without your own signing key, every build is signed differently, so Android refuses to update over an older one. Save a backup in the app and uninstall the old one first, or add the secrets `KEYSTORE_B64` and `KEYSTORE_PASSWORD` (key alias `survival`).
 

@@ -1,10 +1,11 @@
 name: App
 on:
   push:
+    branches: [main]
     paths-ignore: ["scripts/build_maps.sh", "README.md", ".github/workflows/maps.yml"]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -34,6 +35,18 @@ jobs:
           cp "$apk" survival.apk
       - uses: actions/upload-artifact@v4
         with: { name: survival-apk, path: survival.apk }
+  release:
+    needs: [apk, emulator]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: survival-apk }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view app -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create app -R "$GITHUB_REPOSITORY" --title "Survival app" --notes "Newest build that passed the emulator test. Open survival.apk on the phone."
+          gh release upload app survival.apk -R "$GITHUB_REPOSITORY" --clobber
   emulator:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -73,3 +86,9 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: screenshots, path: shots }
+      - name: Put the screenshots on their own branch
+        if: always()
+        run: |
+          cd shots && git init -q && git checkout -q -b screenshots && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Screenshots of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" screenshots

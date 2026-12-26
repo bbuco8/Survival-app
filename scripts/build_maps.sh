@@ -22,7 +22,11 @@ croslo() {
   pmtiles extract "$(newest_planet)" packs/croatia-slovenia.pmtiles --bbox=13.2,42.3,19.6,47.0 --maxzoom=15
 
   cd work
-  for c in croatia slovenia; do curl -fL --retry 3 -o $c.osm.pbf "https://download.geofabrik.de/europe/$c-latest.osm.pbf"; done
+  # Geofabrik first, then the extracts that OpenStreetMap France publishes
+  for c in croatia slovenia; do
+    curl -fsSL --retry 3 --retry-all-errors --connect-timeout 20 -o $c.osm.pbf "https://download.geofabrik.de/europe/$c-latest.osm.pbf" ||
+      curl -fsSL --retry 3 --retry-all-errors -o $c.osm.pbf "https://download.openstreetmap.fr/extracts/europe/$c-latest.osm.pbf"
+  done
   osmium merge croatia.osm.pbf slovenia.osm.pbf -o both.osm.pbf --overwrite
   osmium tags-filter both.osm.pbf -o some.osm.pbf --overwrite \
     nwr/natural=spring,cave_entrance,peak nwr/amenity=drinking_water,shelter,hospital,clinic,pharmacy \
@@ -36,7 +40,7 @@ croslo() {
   while read -r n es; do for e in $es; do
     t="Copernicus_DSM_COG_10_N${n}_00_E0${e}_00_DEM"
     echo "contours N$n E$e"
-    curl -fsSL --retry 3 -o dem.tif "https://copernicus-dem-30m.s3.amazonaws.com/$t/$t.tif"
+    curl -fsSL --retry 5 --retry-all-errors -o dem.tif "https://copernicus-dem-30m.s3.amazonaws.com/$t/$t.tif"
     gdalwarp -q -overwrite -r average -tr 0.0004 0.0004 dem.tif small.tif
     rm -f c.geojsonl
     gdal_contour -q -i 20 -a ele -f GeoJSONSeq small.tif c.geojsonl
