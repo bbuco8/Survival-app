@@ -31,9 +31,11 @@ owner=$(adb shell stat -c %u /data/data/$app | tr -d '\r')
 adb shell "chown -R $owner /data/media/0/Android/data/$app/files/maps; chmod 660 /data/media/0/Android/data/$app/files/maps/*"
 tap "Map"; sleep 12; shot 02_map
 for i in 1 2 3 4 5 6; do tap "+"; done; sleep 6; shot 03_map_close
-tap "Find"; tap "Town, street, hut, spring"; adb shell input text "karlovac"; sleep 3; shot 04_find
-adb shell input keyevent 4; adb shell input keyevent 4; sleep 1
-adb emu geo fix 15.5553 45.4929; tap "Where am I"; adb emu geo fix 15.5553 45.4929; sleep 6; adb emu geo fix 15.5553 45.4929; sleep 6; shot 05_fix
+tap "Find"; adb shell input text "karlovac"; sleep 3; shot 04_find
+adb emu geo fix 15.5553 45.4929; tap "Where am I"; adb emu geo fix 15.5553 45.4929; sleep 6; adb emu geo fix 15.5553 45.4929; sleep 8; shot 05_fix
+tap "+"; tap "+"; sleep 5; shot 05b_zoom16
+for i in 1 2 3 4 5; do tap "–"; done; sleep 5; shot 05c_zoom11
+for i in 1 2 3 4; do tap "–"; done; sleep 5; shot 05d_zoom7
 tap "Back"; tap "SOS light"; shot 06_light; tap "Start SOS"; shot 07_sos; tap "Back"
 tap "Compass"; sleep 2; shot 08_compass; tap "Back"
 tap "Checklists"; shot 09_lists; tap "Back"

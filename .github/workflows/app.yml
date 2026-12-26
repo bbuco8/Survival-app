@@ -56,11 +56,13 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew --no-daemon assembleRelease -Pabi=x86_64
-      - name: Small test map around Karlovac
+      - name: Map packs, or a small test map around Karlovac
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p packs /tmp/pm
+          # Use the real packs once they are published
+          gh release download maps -D packs && exit 0
           gh release download -R protomaps/go-pmtiles -p '*Linux_x86_64.tar.gz' -O - | tar xz -C /tmp/pm
           for d in $(seq 0 10); do
             u="https://build.protomaps.com/$(date -u -d "-$d day" +%Y%m%d).pmtiles"
@@ -81,6 +83,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
+          disk-size: 9G
           disable-animations: true
           script: scripts/emulator_test.sh
       - if: always()

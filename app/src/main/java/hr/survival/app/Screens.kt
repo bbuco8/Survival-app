@@ -24,6 +24,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -89,12 +91,16 @@ fun Btn(text: String, modifier: Modifier = Modifier, strong: Boolean = false, on
 ) { T(text, center = true) }
 
 @Composable
-fun Input(value: String, hint: String, a: MainActivity, modifier: Modifier = Modifier, single: Boolean = true, change: (String) -> Unit) = BasicTextField(
-    value, { a.power.touched(); change(it) },
-    modifier.border(1.dp, Line).padding(12.dp),
-    textStyle = TextStyle(White, 16.sp), cursorBrush = SolidColor(White), singleLine = single,
-    decorationBox = { inner -> Box { if (value.isEmpty()) T(hint, color = Grey); inner() } },
-)
+fun Input(value: String, hint: String, a: MainActivity, modifier: Modifier = Modifier, single: Boolean = true, focus: Boolean = false, change: (String) -> Unit) {
+    val requester = remember { FocusRequester() }
+    if (focus) LaunchedEffect(Unit) { requester.requestFocus() }
+    BasicTextField(
+        value, { a.power.touched(); change(it) },
+        modifier.focusRequester(requester).border(1.dp, Line).padding(12.dp),
+        textStyle = TextStyle(White, 16.sp), cursorBrush = SolidColor(White), singleLine = single,
+        decorationBox = { inner -> Box { if (value.isEmpty()) T(hint, color = Grey); inner() } },
+    )
+}
 
 private fun open(a: MainActivity, action: String) = try { a.startActivity(Intent(action)) } catch (_: ActivityNotFoundException) { a.startActivity(Intent(Settings.ACTION_SETTINGS)) }
 
@@ -181,7 +187,7 @@ private fun NotesScreen(a: MainActivity) {
     BackHandler(editing) { close() }
     if (editing) Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Saved on every change, so nothing is lost if the battery dies.
-        Input(text, "Write here. Saved as you type.", a, Modifier.fillMaxWidth().weight(1f), single = false) { text = it; id = a.store.saveNote(id, it) }
+        Input(text, "Write here. Saved as you type.", a, Modifier.fillMaxWidth().weight(1f), single = false, focus = id == null) { text = it; id = a.store.saveNote(id, it) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
             Btn("Done", Modifier.weight(1f), strong = true) { close() }
             Btn("Delete") { id?.let(a.store::deleteNote); close() }

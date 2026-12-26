@@ -77,6 +77,8 @@ fun MapScreen(a: MainActivity, setup: () -> Unit) {
             .compassEnabled(false).logoEnabled(false).attributionEnabled(false)
             .rotateGesturesEnabled(false).tiltGesturesEnabled(false)
             .maxZoomPreference(18.0)
+            // The default beige cover stays until several full frames are drawn, which may never happen on a still map.
+            .foregroundLoadColor(android.graphics.Color.TRANSPARENT)
             .camera(CameraPosition.Builder().target(centre).zoom(prefs.getFloat("zoom", 7f).toDouble()).build())
             .let { MapView(a, it) }.apply {
                 setMaximumFps(30)
@@ -125,13 +127,14 @@ fun MapScreen(a: MainActivity, setup: () -> Unit) {
         }
         val name = naming
         if (name != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-            Input(name, "Name of the point at the cross", a, Modifier.weight(1f)) { naming = it }
+            Input(name, "Name of the point at the cross", a, Modifier.weight(1f), focus = true) { naming = it }
             Btn("Save", strong = true) {
                 a.store.addPoint(name.trim().ifEmpty { "Point ${points.size + 1}" }, centre.latitude, centre.longitude)
                 points = a.store.points(); naming = null
             }
         } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
             Btn("Where am I", Modifier.weight(1.4f), strong = true) {
+                searching = false
                 if (a.power.hasLocationPermission()) a.power.oneFix()
                 else ask.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
             }
@@ -158,7 +161,7 @@ private fun SearchPanel(a: MainActivity, points: List<Point>, onDelete: (Long) -
         try { found = withContext(Dispatchers.IO) { a.packs.search(text) }; failed = false }
         catch (_: android.database.sqlite.SQLiteException) { failed = true }
     }
-    if (a.packs.canSearch()) Input(text, "Town, street, hut, spring", a, Modifier.fillMaxWidth()) { text = it }
+    if (a.packs.canSearch()) Input(text, "Town, street, hut, spring", a, Modifier.fillMaxWidth(), focus = true) { text = it }
     else T("Add the search pack to look up places.", color = Grey)
     if (failed) T("The search pack is damaged. Add it again.")
     LazyColumn(Modifier.weight(1f)) {
