@@ -7,6 +7,8 @@ adb install -r app/build/outputs/apk/release/app-release.apk || exit 1
 adb root >/dev/null; sleep 3; adb wait-for-device
 adb shell pm grant $app android.permission.ACCESS_FINE_LOCATION
 adb shell pm grant $app android.permission.POST_NOTIFICATIONS
+adb shell settings put global hide_error_dialogs 1
+adb shell am force-stop com.google.android.apps.nexuslauncher
 adb logcat -c
 shot() { adb exec-out screencap -p > "shots/$1.png"; }
 # Taps the first element whose text is exactly $1

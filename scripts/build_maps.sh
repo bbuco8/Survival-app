@@ -58,7 +58,7 @@ for l in sys.stdin:
 46 13 14 15 16 17
 45 13 14 15 16 17 18 19
 44 13 14 15 16 18 19
-43 14 15 16 17
+43 15 16 17
 42 16 17 18
 TILES
   tippecanoe -q -f -P -o "$here/packs/contours.pmtiles" -l contours -Z12 -z13 -S4 --no-feature-limit --no-tile-size-limit contours.geojsonl
