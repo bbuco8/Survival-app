@@ -90,7 +90,11 @@ fun MapScreen(a: MainActivity, setup: () -> Unit) {
                             prefs.edit().putFloat("lat", t.latitude.toFloat()).putFloat("lon", t.longitude.toFloat()).putFloat("zoom", m.cameraPosition.zoom.toFloat()).apply()
                         }
                     }
-                    m.setStyle(Style.Builder().fromJson(a.packs.style())) { style = it }
+                    m.setStyle(Style.Builder().fromJson(a.packs.style())) { loaded ->
+                        style = loaded
+                        // The map draws only on demand, so ask for frames while the first tiles arrive.
+                        for (ms in listOf(100L, 500L, 1500L, 4000L)) postDelayed({ if (!isDestroyed) m.triggerRepaint() }, ms)
+                    }
                     map = m
                 }
             }

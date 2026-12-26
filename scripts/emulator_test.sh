@@ -29,7 +29,8 @@ adb shell ls -ld $d
 for f in packs/*; do adb push "$f" "$d/"; done
 owner=$(adb shell stat -c %u /data/data/$app | tr -d '\r')
 adb shell "chown -R $owner /data/media/0/Android/data/$app/files/maps; chmod 660 /data/media/0/Android/data/$app/files/maps/*"
-tap "Map"; sleep 12; shot 02_map
+tap "Map"; sleep 5; shot 02_map; sleep 15; shot 02b_map_later
+tap "–"; sleep 5; shot 02c_map_moved; tap "+"
 for i in 1 2 3 4 5 6; do tap "+"; done; sleep 6; shot 03_map_close
 tap "Find"; adb shell input text "karlovac"; sleep 3; shot 04_find
 adb emu geo fix 15.5553 45.4929; tap "Where am I"; adb emu geo fix 15.5553 45.4929; sleep 6; adb emu geo fix 15.5553 45.4929; sleep 8; shot 05_fix
